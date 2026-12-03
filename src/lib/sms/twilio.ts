@@ -28,7 +28,7 @@ const MESSAGING = "https://messaging.twilio.com/v1";
 // Twilio error codes that are permanent for this recipient.
 const PERMANENT_CODES = new Set(["21211", "21408", "21610", "21612", "21614", "21606", "21608", "30003", "30004", "30005", "30006", "30007"]);
 
-function priceToMicros(price: string | null | undefined): number | null {
+export function priceToMicros(price: string | null | undefined): number | null {
   if (price === null || price === undefined || price === "") return null;
   const n = Number(price);
   if (!Number.isFinite(n)) return null;
@@ -36,7 +36,7 @@ function priceToMicros(price: string | null | undefined): number | null {
   return Math.round(Math.abs(n) * 1_000_000);
 }
 
-function mapStatus(s: string | undefined): ProviderMessageStatus {
+export function mapTwilioStatus(s: string | undefined): ProviderMessageStatus {
   switch (s) {
     case "accepted":
     case "scheduled":
@@ -125,7 +125,7 @@ export class TwilioProvider implements SmsProvider {
     }
     return {
       providerMessageId: res.body.sid,
-      status: mapStatus(res.body.status),
+      status: mapTwilioStatus(res.body.status),
       segments: res.body.num_segments ? Number(res.body.num_segments) : null,
       priceMicros: priceToMicros(res.body.price),
     };
@@ -136,7 +136,7 @@ export class TwilioProvider implements SmsProvider {
     if (res.status === 404 || !res.body) return null;
     return {
       providerMessageId: res.body.sid,
-      status: mapStatus(res.body.status),
+      status: mapTwilioStatus(res.body.status),
       errorCode: res.body.error_code ? String(res.body.error_code) : null,
       priceMicros: priceToMicros(res.body.price),
       segments: res.body.num_segments ? Number(res.body.num_segments) : null,
@@ -151,7 +151,7 @@ export class TwilioProvider implements SmsProvider {
     if (!match) return null;
     return {
       providerMessageId: match.sid,
-      status: mapStatus(match.status),
+      status: mapTwilioStatus(match.status),
       errorCode: match.error_code ? String(match.error_code) : null,
       priceMicros: priceToMicros(match.price),
       segments: match.num_segments ? Number(match.num_segments) : null,

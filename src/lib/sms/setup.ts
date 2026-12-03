@@ -24,14 +24,13 @@ import { withComplianceFooter } from "./compose";
 export const TwilioConnectInput = z.object({
   accountSid: z.string().regex(/^AC[0-9a-fA-F]{32}$/, "Account SID starts with AC followed by 32 characters."),
   authToken: z.string().min(16).max(128),
-  apiKeySid: z.string().regex(/^SK[0-9a-fA-F]{32}$/).optional().or(z.literal("").transform(() => undefined)),
   messagingServiceSid: z.string().regex(/^MG[0-9a-fA-F]{32}$/, "Messaging Service SID starts with MG followed by 32 characters."),
   businessName: z.string().min(1).max(120),
 });
 
 export async function connectTwilio(params: { workspaceId: string; userId: string; input: z.infer<typeof TwilioConnectInput>; requestId?: string }) {
   const i = params.input;
-  const creds = { accountSid: i.accountSid, authToken: i.authToken, apiKeySid: i.apiKeySid };
+  const creds = { accountSid: i.accountSid, authToken: i.authToken };
   const provider = new TwilioProvider(creds);
   const check = await provider.checkSender(i.messagingServiceSid).catch((err: unknown): SenderCheck => ({
     ok: false,
