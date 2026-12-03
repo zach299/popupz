@@ -41,17 +41,18 @@ export interface MergeContext {
   custom?: Record<string, unknown>;
 }
 
-function clean(v: unknown): string {
+function clean(v: unknown, max = 60): string {
   if (typeof v !== "string") return "";
   // Strip control characters and collapse whitespace; cap length.
-  return v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  return v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 }
 
 export function renderTemplate(body: string, ctx: MergeContext): string {
   return body.replace(TOKEN, (_all, rawName: string, fallback?: string) => {
     const name = rawName.trim();
     const value = name.startsWith("custom_") ? ctx.custom?.[name.slice(7)] : ctx[name as keyof MergeContext];
-    const v = clean(value);
+    // Links must stay intact (and contain no whitespace); text fields are capped.
+    const v = name === "link" ? clean(value, 2000).replace(/\s/g, "") : clean(value);
     return v || clean(fallback ?? "");
   });
 }

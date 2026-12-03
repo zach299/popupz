@@ -199,7 +199,9 @@ export async function deliverMessage(payload: { messageId: string; newsletterId?
     });
     await markAccepted(m, sender.provider, result.providerMessageId, result.segments, result.priceMicros, result.status);
     if (sender.provider === "mock") {
-      await enqueue("sms.mock_status", { providerMessageId: result.providerMessageId }, { workspaceId: m.workspace_id, runAt: new Date(Date.now() + 1500) });
+      // Simulated delivery receipt (numbers ending 0000 simulate carrier failure).
+      const undelivered = to!.endsWith("0000");
+      await enqueue("sms.mock_status", { providerMessageId: result.providerMessageId, status: undelivered ? "undelivered" : "delivered", errorCode: undelivered ? "30003" : null }, { workspaceId: m.workspace_id, runAt: new Date(Date.now() + 1500) });
     }
   } catch (err) {
     if (err instanceof AmbiguousSendError) {

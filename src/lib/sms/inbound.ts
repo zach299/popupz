@@ -59,21 +59,7 @@ export async function processInbound(provider: "twilio" | "mock", msg: InboundMe
     }
     case "confirm": {
       const r = await confirmSmsSubscription({ workspaceId, e164: from.e164, method: "double_opt_in_reply", inboundMessageId: messageId });
-      if (r.confirmed.length && r.subscriberId) {
-        const [nl] = await db()<{ id: string; welcome_message: string | null; name: string }[]>`
-          select id, welcome_message, name from newsletters where id = ${r.confirmed[0]!}`;
-        if (nl?.welcome_message) {
-          await createOutboundMessage(db(), {
-            workspaceId,
-            subscriberId: r.subscriberId,
-            senderId: sender.id,
-            kind: "transactional",
-            body: nl.welcome_message,
-            idempotencyKey: `welcome-confirmed:${messageId}`,
-            newsletterId: nl.id,
-          });
-        }
-      }
+      // The newsletter welcome message is sent by the sms_confirmed automation trigger.
       return { handled: true as const, intent, confirmed: r.confirmed };
     }
     default:
