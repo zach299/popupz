@@ -48,3 +48,15 @@ export async function publicSignupPage(workspaceSlug: string, pageSlug: string) 
     where p.slug = ${pageSlug}`;
   return row ?? null;
 }
+
+/** Record a view/form-start on a hosted page. Only published signup pages are accepted. */
+export async function recordPageEvent(e: { widgetId: string; versionId: string; type: "impression" | "form_start"; key: string }) {
+  const [w] = await db()<{ workspace_id: string }[]>`
+    select workspace_id from widgets where id = ${e.widgetId} and kind = 'signup_page' and status = 'published' and active_version_id = ${e.versionId}`;
+  if (!w) return false;
+  await db()`
+    insert into widget_events (workspace_id, widget_id, widget_version_id, event_type, deduplication_key)
+    values (${w.workspace_id}, ${e.widgetId}, ${e.versionId}, ${e.type}, ${`${e.type}:${e.key}`})
+    on conflict (workspace_id, deduplication_key) do nothing`;
+  return true;
+}
