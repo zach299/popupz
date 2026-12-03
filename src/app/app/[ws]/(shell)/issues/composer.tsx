@@ -195,7 +195,7 @@ export function Composer({ slug, context, issue }: { slug: string; context: Comp
         </div>
 
         <div className="space-y-6">
-          <PhonePreview text={preview} sender={context.sender?.phone ?? null} />
+          <PhonePreview text={body.trim() ? preview : ""} sender={context.sender?.phone ?? null} />
           {context.sender?.testOnly && <TestSend slug={slug} body={body} phones={context.testPhones} />}
         </div>
       </div>
@@ -209,7 +209,11 @@ function PhonePreview({ text, sender }: { text: string; sender: string | null })
       <div className="overflow-hidden rounded-[1.6rem] bg-white">
         <div className="border-b border-border bg-surface-2 py-3 text-center text-xs text-text-2">{sender ?? "Your number"}</div>
         <div className="min-h-[360px] p-3">
-          <div className="max-w-[88%] rounded-2xl rounded-bl-md bg-[#e9e9eb] px-3 py-2 text-[14px] leading-snug whitespace-pre-wrap text-black">{text || " "}</div>
+          {text ? (
+            <div className="max-w-[88%] rounded-2xl rounded-bl-md bg-[#e9e9eb] px-3 py-2 text-[14px] leading-snug whitespace-pre-wrap text-black">{text}</div>
+          ) : (
+            <div className="pt-24 text-center text-xs text-text-3">Your message appears here as subscribers will see it.</div>
+          )}
           <div className="mt-1 pl-1 text-[10px] text-text-3">Preview with sample data (Alex at Acme)</div>
         </div>
       </div>
