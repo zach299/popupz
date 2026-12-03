@@ -35,7 +35,7 @@ export function parseDesignResponse(text: string): { explanation: string; json: 
   }
 }
 
-async function checkQuota(workspaceId: string, userId: string) {
+export async function checkQuota(workspaceId: string, userId: string) {
   await enforceRateLimit(`ai:user:${userId}`, 20, 60);
   await enforceRateLimit(`ai:ws:${workspaceId}`, 60, 60);
   const ent = await entitlements(workspaceId);
@@ -52,7 +52,7 @@ async function checkQuota(workspaceId: string, userId: string) {
   }
 }
 
-async function recordGeneration(p: {
+export async function recordGeneration(p: {
   workspaceId: string;
   userId: string;
   kind: string;

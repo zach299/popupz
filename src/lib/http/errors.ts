@@ -9,6 +9,7 @@ export type ErrorCode =
   | "payment_required"
   | "unprocessable"
   | "provider_error"
+  | "unavailable"
   | "internal";
 
 const STATUS: Record<ErrorCode, number> = {
@@ -22,6 +23,7 @@ const STATUS: Record<ErrorCode, number> = {
   payment_required: 402,
   unprocessable: 422,
   provider_error: 502,
+  unavailable: 503,
   internal: 500,
 };
 

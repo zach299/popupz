@@ -69,6 +69,7 @@ interface MessageRow {
   created_at: Date;
   updated_at: Date;
   provider_message_id: string | null;
+  idempotency_key: string | null;
 }
 
 async function dailySegmentsUsed(workspaceId: string) {
@@ -150,7 +151,9 @@ export async function deliverMessage(payload: { messageId: string; newsletterId?
   const now = new Date();
   // Transactional replies (e.g. welcome after confirmation) still require an active subscription.
   const ruleKind: "marketing" | "confirmation" | "test" = m.kind === "test" ? "test" : m.kind === "confirmation" ? "confirmation" : "marketing";
-  const verifiedTest = m.kind === "test" && Boolean(payload.testTo) && (await isVerifiedTestRecipient(m.workspace_id, payload.testTo!));
+  // A verification code may go to a number that is pending verification; everything else needs a verified number.
+  const isVerificationCode = m.idempotency_key?.startsWith("verify-test:") ?? false;
+  const verifiedTest = m.kind === "test" && Boolean(payload.testTo) && (await isVerifiedTestRecipient(m.workspace_id, payload.testTo!, isVerificationCode));
   const eligibility = checkEligibility({
     kind: ruleKind,
     hasPhone: Boolean(to),
@@ -235,9 +238,9 @@ async function refund(m: MessageRow) {
   await db()`update billing_accounts set messaging_balance_micros = messaging_balance_micros + ${m.estimated_cost_micros} where workspace_id = ${m.workspace_id}`;
 }
 
-async function isVerifiedTestRecipient(workspaceId: string, e164: string) {
-  const [ws] = await db()<{ settings: { testRecipients?: { phone: string; verifiedAt?: string }[] } }[]>`select settings from workspaces where id = ${workspaceId}`;
-  return Boolean(ws?.settings?.testRecipients?.some((r) => r.phone === e164 && r.verifiedAt));
+async function isVerifiedTestRecipient(workspaceId: string, e164: string, allowPending = false) {
+  const [ws] = await db()<{ settings: { testRecipients?: { phone: string; verifiedAt?: string | null }[] } }[]>`select settings from workspaces where id = ${workspaceId}`;
+  return Boolean(ws?.settings?.testRecipients?.some((r) => r.phone === e164 && (r.verifiedAt || allowPending)));
 }
 
 async function markAccepted(m: MessageRow, provider: string, sid: string, segments: number | null, priceMicros: number | null, status: ProviderMessageStatus) {

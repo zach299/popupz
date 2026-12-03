@@ -12,6 +12,7 @@ export const PLANS = {
   starter: {
     name: "Starter",
     priceCents: 3900,
+    trialDays: 14,
     aiGenerationsPerMonth: 300,
     monthlyWidgetImpressions: 100_000,
     maxNewsletters: 3,
