@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated SDK bundles (built by scripts/build-widget.ts).
+    "public/sdk/**",
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 

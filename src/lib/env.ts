@@ -33,15 +33,7 @@ const schema = z.object({
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   STRIPE_STARTER_PRICE_ID: z.string().optional(),
-  RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default("Signal <no-reply@example.com>"),
-  HUBSPOT_CLIENT_ID: z.string().optional(),
-  HUBSPOT_CLIENT_SECRET: z.string().optional(),
-  SALESFORCE_CLIENT_ID: z.string().optional(),
-  SALESFORCE_CLIENT_SECRET: z.string().optional(),
   CRON_SECRET: z.string().optional(),
-  TURNSTILE_SECRET_KEY: z.string().optional(),
-  SENTRY_DSN: z.string().optional(),
   PLATFORM_ADMIN_EMAILS: z.string().optional(),
   FEATURE_LIVE_SMS: z
     .string()

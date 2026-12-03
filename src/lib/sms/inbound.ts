@@ -4,7 +4,6 @@ import { logger } from "@/lib/logger";
 import { normalizePhone } from "@/lib/audience/normalize";
 import { confirmSmsSubscription, suppressSms } from "@/lib/consent/service";
 import { classifyInbound } from "./keywords";
-import { createOutboundMessage } from "./send";
 import type { InboundMessage } from "./provider";
 
 /**
