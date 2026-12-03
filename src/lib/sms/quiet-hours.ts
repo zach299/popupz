@@ -32,6 +32,14 @@ export interface QuietHoursConfig {
 
 export const DEFAULT_QUIET_HOURS: QuietHoursConfig = { allowedStart: "08:00", allowedEnd: "20:00", enabled: true };
 
+/** Workspace settings may narrow the window but never widen it beyond 08:00–21:00. */
+export function effectiveQuietHours(custom: Partial<QuietHoursConfig> | null | undefined): QuietHoursConfig {
+  const valid = (v: unknown) => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+  const start = valid(custom?.allowedStart) ? custom!.allowedStart! : DEFAULT_QUIET_HOURS.allowedStart;
+  const end = valid(custom?.allowedEnd) ? custom!.allowedEnd! : DEFAULT_QUIET_HOURS.allowedEnd;
+  return { allowedStart: start < "08:00" ? "08:00" : start, allowedEnd: end > "21:00" ? "21:00" : end, enabled: true };
+}
+
 function minutes(hhmm: string) {
   const [h, m] = hhmm.split(":").map(Number);
   return (h ?? 0) * 60 + (m ?? 0);

@@ -50,7 +50,7 @@ export async function createWorkspace(userId: string, input: CreateWorkspaceInpu
               ${input.isDemo ?? false}, ${json({
                 privacyUrl: website ? `${website}/privacy` : null,
                 termsUrl: website ? `${website}/terms` : null,
-                quietHours: { start: "21:00", end: "08:00", mode: "recipient_or_workspace" },
+                quietHours: { allowedStart: "08:00", allowedEnd: "20:00" },
                 storageMode: "full",
               })})
       returning id, slug`;

@@ -6,7 +6,7 @@ import { entitlements } from "@/lib/billing/entitlements";
 import { isSmsSuppressed, suppressSms } from "@/lib/consent/service";
 import { analyzeSms } from "./segments";
 import { checkEligibility } from "./eligibility";
-import { DEFAULT_QUIET_HOURS, isWithinAllowedHours, nextAllowedTime, type QuietHoursConfig } from "./quiet-hours";
+import { effectiveQuietHours, isWithinAllowedHours, nextAllowedTime, type QuietHoursConfig } from "./quiet-hours";
 import { getSender, providerForSender, senderEligible, senderTestOnly, statusCallbackUrl } from "./sender";
 import { AmbiguousSendError, ProviderRejectedError, type ProviderMessageStatus, type StatusEvent } from "./provider";
 
@@ -147,7 +147,7 @@ export async function deliverMessage(payload: { messageId: string; newsletterId?
           from newsletter_subscriptions where subscriber_id = ${m.subscriber_id}`;
     subscriptionStatus = ns?.status ?? "none";
   }
-  const quiet: QuietHoursConfig = { ...DEFAULT_QUIET_HOURS, ...(ws?.settings?.quietHours ?? {}), enabled: true };
+  const quiet: QuietHoursConfig = effectiveQuietHours(ws?.settings?.quietHours);
   const now = new Date();
   // Transactional replies (e.g. welcome after confirmation) still require an active subscription.
   const ruleKind: "marketing" | "confirmation" | "test" = m.kind === "test" ? "test" : m.kind === "confirmation" ? "confirmation" : "marketing";
