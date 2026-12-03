@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
@@ -78,6 +79,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   }
   if (devAuthEnabled()) {
     const store = await cookies();
+    await io(); // expiry check reads the clock
     const dev = decodeDevSession(store.get(DEV_COOKIE)?.value);
     if (dev) {
       const [row] = await db()<{ id: string; email: string; name: string | null; avatar_url: string | null }[]>`

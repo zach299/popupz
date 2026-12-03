@@ -740,7 +740,7 @@ export function renderWidget(host: ShadowRoot, initialSpec: WidgetSpec, initialO
     } else if (type === "slide_in" || type === "floating_button") {
       const pos = spec.layout.position === "bottom-left" ? "bottom-left" : "bottom-right";
       const wrap = el("div", preview ? "" : `sg-fixed sg-pos-${pos}`);
-      wrap.style.width = mobile && !preview ? "calc(100vw - 24px)" : `${spec.layout.width}px`;
+      wrap.style.width = mobile ? (preview ? "100%" : "calc(100vw - 24px)") : `${spec.layout.width}px`;
       wrap.style.maxWidth = "calc(100vw - 24px)";
       if (!preview && mobile) {
         wrap.style.right = "12px";
